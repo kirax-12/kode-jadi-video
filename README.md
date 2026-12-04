@@ -3,9 +3,7 @@
 Tulis kode canvas JavaScript, lihat preview-nya langsung, rekam jadi video WebM.
 **100% statis di browser — tanpa server, tanpa build, tanpa instalasi.**
 
-> Terinspirasi konsep [Frhanz79/code-video](https://github.com/Frhanz79/code-video).
-> Kode di proyek ini ditulis ulang dari nol untuk browser statis: tidak ada satu baris
-> pun yang disalin dari repositori tersebut, dan tidak ada server FFmpeg.
+> Ditulis dari nol untuk browser statis — tanpa server FFmpeg.
 
 ## Demo
 
@@ -92,13 +90,11 @@ kode-jadi-video/
 └── LICENSE         MIT
 ```
 
-## Kredit
+## Tentang
 
-- Konsep dan inspirasi: [Frhanz79/code-video](https://github.com/Frhanz79/code-video)
-  (MIT) — ide editor komposisi canvas + preview + rekam video.
-- Implementasi di sini ditulis ulang dari nol oleh
-  [Wiranata Sutoyo (Remike Dev)](https://github.com/kirax-12) untuk portofolio
-  statis — arsitektur 100% browser, tanpa Node.js dan tanpa FFmpeg server-side.
+Dibangun oleh [Wiranata Sutoyo (Remike Dev)](https://github.com/kirax-12)
+untuk portofolio statis — arsitektur 100% browser, tanpa Node.js dan tanpa
+FFmpeg server-side.
 
 ## Lisensi
 
