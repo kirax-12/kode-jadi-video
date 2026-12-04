@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kode Jadi Video — Remike CodeVideo Studio</title>
+<meta name="description" content="Tulis kode canvas JavaScript, lihat preview-nya langsung, rekam jadi video WebM. 100% jalan di browser, tanpa server.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="./">Kode<span>Jadi Video</span></a>
+  <nav class="site-nav">
+    <a href="#studio">Studio</a>
+    <a href="#template">Template</a>
+    <a href="#cara">Cara Pakai</a>
+    <a href="https://github.com/kirax-12/kode-jadi-video" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+</header>
+
+<div class="tape" aria-hidden="true"><span>KODE → CANVAS → VIDEO &nbsp;•&nbsp; TANPA SERVER &nbsp;•&nbsp; 100% DI BROWSER &nbsp;•&nbsp; KODE → CANVAS → VIDEO &nbsp;•&nbsp; TANPA SERVER &nbsp;•&nbsp; 100% DI BROWSER &nbsp;•&nbsp;</span></div>
+
+<main>
+  <section class="hero">
+    <h1>Tulis kode.<br><span class="hl">Jadi video.</span></h1>
+    <p class="subtitle">tulis animasi canvas sekali, preview langsung, rekam jadi WebM — tanpa install apa-apa</p>
+    <p class="hero-desc">Remike CodeVideo Studio adalah studio mini di browser: kamu menulis komposisi animasi JavaScript di atas canvas, mengatur durasi, FPS, dan resolusi, lalu merekamnya jadi file video yang bisa diunduh. Semua proses jalan lokal di perangkatmu — kode dan video tidak pernah dikirim ke server mana pun.</p>
+    <div class="hero-badges">
+      <span class="pill pill-yellow">100% statis</span>
+      <span class="pill pill-pink">Tanpa server</span>
+      <span class="pill pill-blue">5 template bawaan</span>
+      <span class="pill pill-green">Unduh WebM</span>
+    </div>
+  </section>
+
+  <section class="studio" id="studio">
+    <div class="panel panel-editor">
+      <div class="panel-head">
+        <h2>✏️ Editor Kode</h2>
+        <span class="mono panel-tag">composition.js</span>
+      </div>
+      <p class="panel-hint">Fungsi komposisi menerima <code>ctx</code>, <code>t</code> (detik), <code>W</code>, <code>H</code>, <code>D</code> (durasi total), <code>P</code> (properti), dan <code>hash(n)</code> (angka acak deterministik 0–1). Animasi harus dihitung dari <code>t</code> saja — jangan pakai <code>Date.now()</code> atau <code>Math.random()</code> supaya hasil rekaman konsisten.</p>
+      <div class="editor-wrap">
+        <textarea id="editor" spellcheck="false" aria-label="Editor kode komposisi"></textarea>
+      </div>
+      <div class="editor-actions">
+        <button class="btn btn-green" id="btn-terapkan" type="button">▶ Terapkan &amp; Preview</button>
+        <button class="btn btn-white" id="btn-reset" type="button">↺ Reset ke template</button>
+        <label class="check"><input type="checkbox" id="cfg-dari-kode" checked> Pakai <code>config</code> dari kode</label>
+      </div>
+      <p class="error mono" id="error" role="alert" hidden></p>
+
+      <div class="props-box" id="props-box" hidden>
+        <h3>🎛️ Properti</h3>
+        <p class="panel-hint">Diambil dari blok <code>/* props [...] */</code> di atas kode. Ubah nilainya, preview ikut berubah.</p>
+        <div id="props-form"></div>
+      </div>
+    </div>
+
+    <div class="panel panel-preview">
+      <div class="panel-head">
+        <h2>👀 Preview</h2>
+        <span class="mono panel-tag" id="res-label">1280 × 720 · 30 fps</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="stage" width="1280" height="720"></canvas>
+      </div>
+      <div class="transport">
+        <button class="btn btn-pink" id="btn-play" type="button">⏸ Jeda</button>
+        <input type="range" id="scrub" min="0" max="10" step="0.01" value="0" aria-label="Posisi waktu preview">
+        <span class="mono time-label" id="time-label">0,00 / 10,00 dtk</span>
+      </div>
+
+      <div class="settings">
+        <h3>⚙️ Pengaturan Rekaman</h3>
+        <div class="settings-grid">
+          <label>Durasi (detik)
+            <input type="number" id="set-durasi" min="1" max="120" step="1" value="10">
+          </label>
+          <label>FPS
+            <select id="set-fps">
+              <option value="24">24</option>
+              <option value="30" selected>30</option>
+              <option value="60">60</option>
+            </select>
+          </label>
+          <label>Resolusi
+            <select id="set-resolusi">
+              <option value="720">720p</option>
+              <option value="1080" selected>1080p</option>
+            </select>
+          </label>
+          <label>Rasio
+            <select id="set-rasio">
+              <option value="16:9" selected>16:9 — landscape</option>
+              <option value="9:16">9:16 — vertikal</option>
+              <option value="1:1">1:1 — persegi</option>
+            </select>
+          </label>
+        </div>
+        <p class="panel-hint">Resolusi adalah sisi terpanjang. 1080p 16:9 = 1920×1080; 1080p 9:16 = 1080×1920. Durasi di atas 60 detik butuh tab tetap terbuka dan layar menyala selama merekam.</p>
+      </div>
+
+      <div class="record-box">
+        <button class="btn btn-big btn-green" id="btn-rekam" type="button">● Rekam Video</button>
+        <button class="btn btn-big btn-white" id="btn-batal" type="button" disabled>Batalkan</button>
+        <div class="progress" id="progress" hidden>
+          <div class="progress-bar" id="progress-bar"></div>
+          <span class="mono" id="progress-label">0%</span>
+        </div>
+        <p class="status mono" id="status">Siap merekam. Hasilnya video WebM dari browser.</p>
+      </div>
+
+      <div class="result" id="result" hidden>
+        <h3>🎬 Hasil Rekaman</h3>
+        <video id="result-video" controls playsinline></video>
+        <div class="result-actions">
+          <a class="btn btn-pink" id="btn-unduh" download="kode-jadi-video.webm">⬇ Unduh WebM <span class="mono" id="result-size"></span></a>
+          <button class="btn btn-white" id="btn-buang" type="button">Buang hasil</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="templates" id="template">
+    <h2>Template bawaan</h2>
+    <p class="subtitle">klik satu, kodenya langsung masuk editor — tinggal utak-atik</p>
+    <div class="template-grid" id="template-grid"></div>
+  </section>
+
+  <section class="howto" id="cara">
+    <h2>Cara pakai</h2>
+    <p class="subtitle">dari nol sampai video, tiga langkah</p>
+    <ol class="steps">
+      <li><strong>Pilih template</strong> atau tulis komposisi sendiri di editor. Setiap frame digambar ulang dari <code>t</code>, jadi animasi selalu konsisten.</li>
+      <li><strong>Atur properti</strong> di panel Properti (warna, kecepatan, teks) dan pengaturan rekaman (durasi, FPS, resolusi, rasio).</li>
+      <li><strong>Tekan Rekam Video</strong>, tunggu sampai progress 100%, lalu unduh file WebM-nya. Tab harus tetap terbuka selama merekam.</li>
+    </ol>
+    <h3>Blok opsional di dalam kode</h3>
+    <div class="code-docs">
+      <div>
+        <h4 class="mono">/* props [...] */</h4>
+        <p>Membangun panel properti otomatis. Tipe yang didukung: <code>text</code>, <code>color</code>, <code>range</code>, <code>number</code>, <code>checkbox</code>.</p>
+        <pre><code>/* props [
+  {"key":"warna","label":"Warna bola","type":"color","value":"#FFD23F"},
+  {"key":"cepat","label":"Kecepatan","type":"range","min":0.5,"max":3,"step":0.1,"value":1}
+] */</code></pre>
+      </div>
+      <div>
+        <h4 class="mono">/* config {...} */</h4>
+        <p>Mengatur durasi, rasio, resolusi, dan FPS langsung dari kode. Aktif saat centang “Pakai config dari kode” menyala.</p>
+        <pre><code>/* config {"durasi":6,"rasio":"9:16","resolusi":720,"fps":30} */</code></pre>
+      </div>
+    </div>
+    <h3>Keterbatasan yang jujur</h3>
+    <ul class="limits">
+      <li>Hasil rekaman adalah <strong>WebM</strong> (format video bawaan browser), bukan MP4 — karena tidak ada server FFmpeg. WebM bisa diputar di browser dan kebanyakan editor, dan bisa dikonversi ke MP4 dengan FFmpeg lokal bila perlu.</li>
+      <li>Tidak ada audio: komposisi hanya menggambar canvas. Suara bisa ditambahkan belakangan di editor video.</li>
+      <li>Rekaman berjalan real-time (video 10 detik butuh 10 detik merekam) dan berhenti kalau tab ditutup atau layar mati.</li>
+      <li>Resolusi 1080p di perangkat lemah bisa tersendat — turunkan ke 720p bila frame terasa berat.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p><strong>Remike CodeVideo Studio</strong> — dibuat oleh <a href="https://github.com/kirax-12">Wiranata Sutoyo (Remike Dev)</a>.</p>
+  <p class="mono">Terinspirasi konsep <a href="https://github.com/Frhanz79/code-video">Frhanz79/code-video</a> — kode ditulis ulang dari nol, 100% statis di browser, tanpa server.</p>
+  <p class="mono">Lisensi MIT · <a href="https://github.com/kirax-12/kode-jadi-video">github.com/kirax-12/kode-jadi-video</a></p>
+</footer>
+
+<script src="templates.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
